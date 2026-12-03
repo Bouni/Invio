@@ -79,3 +79,16 @@ export function defaultLineTaxPercent(
     : undefined;
   return def ? Number(def.percent) || 0 : fallback;
 }
+
+/**
+ * Tax rates a saved document uses, ascending: the distinct per-line rates
+ * (0 for lines without tax), or the invoice-level rate.
+ */
+export function taxRatesOf(
+  items: Line[] | null | undefined,
+  invoiceTaxRate: unknown,
+): number[] {
+  if (taxModeOf(items) === "invoice") return [Number(invoiceTaxRate) || 0];
+  const rates = new Set((items ?? []).map(lineTaxPercent));
+  return [...rates].sort((a, b) => a - b);
+}
