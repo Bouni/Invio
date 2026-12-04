@@ -171,6 +171,7 @@ publicRoutes.get("/public/invoices/:share_token/pdf", async (c) => {
     bankIban: settingsMap.bankIban || "",
     bankBic: settingsMap.bankBic || "",
     paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+    dateFormat: settingsMap.dateFormat,
     defaultNotes: settingsMap.defaultNotes || "",
     locale: settingsMap.locale || undefined,
   };
@@ -301,6 +302,7 @@ publicRoutes.get("/public/invoices/:share_token/html", async (c) => {
     bankIban: settingsMap.bankIban || "",
     bankBic: settingsMap.bankBic || "",
     paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+    dateFormat: settingsMap.dateFormat,
     defaultNotes: settingsMap.defaultNotes || "",
     locale: settingsMap.locale || undefined,
   };
@@ -386,6 +388,7 @@ publicRoutes.get("/public/invoices/:share_token/ubl.xml", async (c) => {
     bankIban: settingsMap.bankIban || "",
     bankBic: settingsMap.bankBic || "",
     paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+    dateFormat: settingsMap.dateFormat,
     defaultNotes: settingsMap.defaultNotes || "",
   };
 
@@ -442,6 +445,7 @@ publicRoutes.get("/public/invoices/:share_token/xml", async (c) => {
     bankIban: settingsMap.bankIban || "",
     bankBic: settingsMap.bankBic || "",
     paymentTerms: settingsMap.paymentTerms || "Due in 30 days",
+    dateFormat: settingsMap.dateFormat,
     defaultNotes: settingsMap.defaultNotes || "",
     companyCountryCode: settingsMap.companyCountryCode || "",
   };

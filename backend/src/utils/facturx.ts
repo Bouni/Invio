@@ -7,6 +7,7 @@ import {
   parseBankAccount,
   taxRegistration,
 } from "./xmlIdentifiers.ts";
+import { invoicePaymentTerms } from "./paymentTerms.ts";
 
 type Maybe<T> = T | undefined | null;
 
@@ -191,7 +192,8 @@ export function generateFacturX22XML(
     ${opts.orderReferenceId ? `<ram:BuyerOrderReferencedDocument><ram:IssuerAssignedID>${xmlEscape(opts.orderReferenceId)}</ram:IssuerAssignedID></ram:BuyerOrderReferencedDocument>` : ""}
   </ram:ApplicableHeaderTradeAgreement>`;
 
-  const paymentTerms = business.paymentTerms || invoice.paymentTerms;
+  // The invoice's own terms (else the default) with placeholders filled in
+  const paymentTerms = invoicePaymentTerms(invoice, business);
 
   // The bank account setting is free text: a SEPA transfer (58) needs the
   // bare IBAN, otherwise the text goes in as a proprietary account ID (30)
