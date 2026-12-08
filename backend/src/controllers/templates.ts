@@ -6,6 +6,11 @@ import { parse as parseYaml } from "yaml";
 import { dirname, isAbsolute, normalize, relative, resolve } from "std/path";
 import { ZipReader } from "https://deno.land/x/zipjs@v2.7.34/index.js";
 import { isInternalAddress, stripIpv6Brackets } from "../utils/ipRanges.ts";
+
+// Maximum size of a template's HTML. Templates often inline images
+// (logos, letterhead backgrounds) as data URIs, so this needs headroom.
+const MAX_TEMPLATE_HTML_BYTES = 1024 * 1024;
+
 // Manifest-based installer (MVP): one HTML file + optional fonts (ignored for now)
 
 type ManifestHTML = {
@@ -207,8 +212,8 @@ export async function installTemplateFromManifest(manifestUrl: string) {
   const htmlUrl = await assertSafeRemoteUrl(String(manifest.html.url), "manifest.html.url");
 
   const htmlBuf = await fetchBytes(htmlUrl);
-  if (htmlBuf.byteLength > 128 * 1024) {
-    throw new Error("HTML too large (>128KB)");
+  if (htmlBuf.byteLength > MAX_TEMPLATE_HTML_BYTES) {
+    throw new Error("HTML too large (>1MB)");
   }
   if (manifest.html.sha256 && manifest.html.sha256.trim()) {
     const digest = await sha256Hex(htmlBuf);
@@ -688,8 +693,8 @@ export async function installLocalTemplateFromZip(
       htmlOffset += chunk.length;
     }
 
-    if (htmlBytes.byteLength > 128 * 1024) {
-      throw new Error("HTML too large (>128KB)");
+    if (htmlBytes.byteLength > MAX_TEMPLATE_HTML_BYTES) {
+      throw new Error("HTML too large (>1MB)");
     }
 
     const html = new TextDecoder().decode(htmlBytes);
