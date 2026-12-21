@@ -8,12 +8,12 @@
 
 import { BusinessSettings, InvoiceWithDetails } from "../types/index.ts";
 import { computeXmlTotals, priceDecimals } from "./xmlTotals.ts";
+import { invoicePaymentTerms } from "./paymentTerms.ts";
 import {
   bankAccountOneLine,
   parseBankAccount,
   taxRegistration,
 } from "./xmlIdentifiers.ts";
-import { invoicePaymentTerms } from "./paymentTerms.ts";
 
 type Maybe<T> = T | undefined | null;
 

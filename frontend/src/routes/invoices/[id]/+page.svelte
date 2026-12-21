@@ -19,6 +19,10 @@
   const getLoc = getContext("localization") as () => any;
 
   let invoice = $derived(data.invoice);
+  // Rates and mode come from the lines: with per-line tax the stored
+  // invoice-level rate is unused (always 0)
+  let taxMode = $derived(taxModeOf(invoice?.items));
+  let taxRates = $derived(taxRatesOf(invoice?.items, invoice?.taxRate));
   const PAYPAL_OPEN = new Set(["SENT", "UNPAID", "SCHEDULED", "PAYMENT_PENDING", "PARTIALLY_PAID"]);
   function paypalStatusLabel(status: string): string {
     if (PAYPAL_OPEN.has(status)) return t("Open");
@@ -29,10 +33,6 @@
     if (status === "ERROR") return t("Not created");
     return status;
   }
-  // Rates and mode come from the lines: with per-line tax the stored
-  // invoice-level rate is unused (always 0)
-  let taxMode = $derived(taxModeOf(invoice?.items));
-  let taxRates = $derived(taxRatesOf(invoice?.items, invoice?.taxRate));
   let showPublishedBanner = $derived(data.showPublishedBanner);
   let user = $derived(data.user);
 

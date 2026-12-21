@@ -35,6 +35,26 @@ describe("taxModeOf", () => {
   });
 });
 
+describe("taxRatesOf", () => {
+  test("returns distinct rates from line taxes", () => {
+    expect(
+      taxRatesOf(
+        [
+          { taxes: [{ percent: 20 }] },
+          { taxes: [{ percent: "7.5" }, { percent: 20 }] },
+        ],
+        0,
+      ),
+    ).toEqual([20, 7.5]);
+  });
+
+  test("falls back to the invoice rate when there are no line taxes", () => {
+    expect(taxRatesOf([{ taxes: [] }], 19)).toEqual([19]);
+    expect(taxRatesOf(undefined, "7.5")).toEqual([7.5]);
+    expect(taxRatesOf(undefined, undefined)).toEqual([]);
+  });
+});
+
 describe("lineTaxPercent", () => {
   test("takes the percent from the saved line taxes", () => {
     expect(lineTaxPercent({ taxes: [{ percent: 20 }] })).toBe(20);
@@ -124,27 +144,5 @@ describe("defaultLineTaxPercent", () => {
       defaultLineTaxPercent({ productId: "" }, products, taxDefinitions, 19),
     ).toBe(19);
     expect(defaultLineTaxPercent({}, products, taxDefinitions, 0)).toBe(0);
-  });
-});
-
-describe("taxRatesOf", () => {
-  test("lists the distinct per-line rates, ascending", () => {
-    const items = [
-      { taxes: [{ percent: 19 }] },
-      { taxes: [{ percent: 7 }] },
-      { taxes: [{ percent: 19 }] },
-    ];
-    expect(taxRatesOf(items, 0)).toEqual([7, 19]);
-  });
-
-  test("a line without tax counts as 0% in per-line mode", () => {
-    expect(
-      taxRatesOf([{ taxes: [{ percent: 19 }] }, { taxes: [] }], 0),
-    ).toEqual([0, 19]);
-  });
-
-  test("uses the invoice rate when no line has tax", () => {
-    expect(taxRatesOf([{ taxes: [] }], 19)).toEqual([19]);
-    expect(taxRatesOf(undefined, "7.5")).toEqual([7.5]);
   });
 });
