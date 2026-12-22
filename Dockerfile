@@ -12,20 +12,34 @@ RUN cp /app/VERSION static/VERSION 2>/dev/null || true
 RUN bun run build
 
 
+# ---------- WeasyPrint (PyPI) ----------
+# WeasyPrint and its Python dependencies (Pillow, fontTools, ...) come from PyPI instead of
+# Debian: Debian's python3-pil carries critical CVEs without a fix in stable. Same WeasyPrint
+# version as Debian 13 ships, so the PDF output does not change. The venv uses the runtime
+# image's /usr/bin/python3, so both stages must stay on the same Debian release.
+FROM debian:13-slim AS weasyprint
+COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
+RUN apt-get update && apt-get install -y --no-install-recommends python3 ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+RUN uv venv --python /usr/bin/python3 /opt/weasyprint \
+  && uv pip install --no-cache --python /opt/weasyprint/bin/python weasyprint==62.3 pydyf==0.11.0
+
+
 # ---------- Base runtime (Debian + deps + Deno + Bun + Supervisor) ----------
 FROM debian:13-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# python3-munkres satisfies fonttools' "scipy | munkres" dependency without
-# pulling in the much larger SciPy/NumPy stack.
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
-    ca-certificates curl fontconfig python3 python3-munkres weasyprint \
+    ca-certificates curl fontconfig python3 \
     fonts-dejavu fonts-liberation fonts-noto \
     libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libharfbuzz-subset0 \
     libcairo2 libglib2.0-0 libexpat1 \
     supervisor \
   && rm -rf /var/lib/apt/lists/*
+
+COPY --from=weasyprint /opt/weasyprint /opt/weasyprint
+RUN ln -s /opt/weasyprint/bin/weasyprint /usr/local/bin/weasyprint && weasyprint --version
 
 # Install Deno
 COPY --from=denoland/deno:bin-2.6.8 /deno /usr/local/bin/deno
